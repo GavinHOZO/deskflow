@@ -699,6 +699,27 @@ int MSWindowsHook::uninstall()
   return 1;
 }
 
+void MSWindowsHook::reinstallKeyboard()
+{
+#if !NO_GRAB_KEYBOARD
+  // HOZO 2026-12-03: Re-register WH_KEYBOARD_LL on primary leave so Deskflow
+  // stays at the head of the low-level keyboard hook chain even if another app
+  // (e.g. DoubaoIME) restarted/updated after Deskflow started.
+  if (g_keyboardLL == nullptr || g_hookThread == 0 || GetCurrentThreadId() != g_hookThread) {
+    return;
+  }
+
+  HHOOK newHook = SetWindowsHookEx(WH_KEYBOARD_LL, &keyboardLLHook, nullptr, 0);
+  if (newHook != nullptr) {
+    UnhookWindowsHookEx(g_keyboardLL);
+    g_keyboardLL = newHook;
+    LOG_DEBUG("reinstalled low-level keyboard hook on leave");
+  } else {
+    LOG_WARN("failed to reinstall low-level keyboard hook on leave, keeping existing hook");
+  }
+#endif
+}
+
 static LRESULT CALLBACK getMessageHook(int code, WPARAM wParam, LPARAM lParam)
 {
   if (code >= 0) {

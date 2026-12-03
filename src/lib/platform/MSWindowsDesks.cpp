@@ -568,6 +568,12 @@ void MSWindowsDesks::deskLeave(Desk *desk, HKL keyLayout)
   setCursorVisibility(false);
 
   if (m_isPrimary) {
+    // HOZO 2026-12-03: Ensure Deskflow's low-level keyboard hook stays ahead of
+    // hooks installed later (such as restarted IMEs) before relaying keys away.
+    if (m_useHooks && desk->m_lowLevel) {
+      MSWindowsHook::reinstallKeyboard();
+    }
+
     // map a window to hide the cursor and to use whatever keyboard
     // layout we choose rather than the keyboard layout of the last
     // active window.

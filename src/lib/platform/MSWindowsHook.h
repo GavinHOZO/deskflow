@@ -76,6 +76,8 @@ public:
 
   static int uninstall();
 
+  static void reinstallKeyboard();
+
   static int installScreenSaver();
 
   static int uninstallScreenSaver();
